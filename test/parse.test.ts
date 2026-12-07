@@ -14,8 +14,8 @@ import {
   Sqrt,
 } from "../dist/index.js";
 
-test("artifact checksum is stable", () => {
-  assert.match(artifactChecksum(), /^sha256:[0-9a-f]{64}$/);
+test("artifact checksum is stable", async () => {
+  assert.match(await artifactChecksum(), /^sha256:[0-9a-f]{64}$/);
 });
 
 test("artifact embedded tests are green", async () => {

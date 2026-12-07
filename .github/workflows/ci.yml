@@ -30,6 +30,10 @@ jobs:
       - run: npm run smoke:package
         env:
           CORPUS_DIR: ${{ github.workspace }}/asciiunits-testsuite/corpora/unitsml
+      # The packed package on workerd: through wrangler's own bundle (the
+      # bare specifier resolves to the edge entry) and through a Vite-like
+      # Node-condition bundle (the Node entry).
+      - run: npm run smoke:workerd
   generated-models:
     runs-on: ubuntu-latest
     steps:

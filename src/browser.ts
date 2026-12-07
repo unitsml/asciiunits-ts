@@ -1,180 +1,58 @@
-// Browser entry (the "browser" export condition). Same async parse /
-// tryParse / parseShape surface and model mapping as the Node entry, but the
-// sealed artifact is fetched (or injected) and verified with WebCrypto
-// against the compiled-in producer pin before the parsanol web engine sees
-// it. No Node builtins, no filesystem.
-import { initialize, PargRuntime } from "parsanol/browser";
+// Browser entry (the "browser" export condition). Same parse surface and
+// model mapping as the other entries, but the sealed artifact is fetched (or
+// injected) and the parsanol web engine's wasm taken from its asset URL (or
+// injected), so the bundle stays small. WebCrypto verifies the artifact
+// against the compiled-in producer pin before the engine sees it. No Node
+// builtins, no filesystem; the module URL is read on first use only, because
+// a bundler may leave import.meta.url undefined.
 import {
-  ArtifactChecksumError,
   ArtifactLoadError,
-  bindParser,
-  type AsciiUnitsParser,
-  type AsciiUnitsTree,
+  entrySurface,
+  type AsciiUnitsOptions,
+  type RuntimeLoader,
 } from "./core.js";
-import { mapTree } from "./mapper.js";
-import type { ModelNode } from "./model.js";
-import { ARTIFACT_ENVELOPE_CHECKSUM, ARTIFACT_FILE_SHA256 } from "./pin.js";
+import { webEngine } from "./engine.js";
+import { runtimeLoader } from "./runtimes.js";
 
-export {
-  ArtifactChecksumError,
-  ArtifactLoadError,
-  type AsciiUnitsParser,
-  type AsciiUnitsTree,
-} from "./core.js";
-export { mapTree } from "./mapper.js";
-export * from "./model.js";
-export * from "./typed.js";
-export { ARTIFACT_ENVELOPE_CHECKSUM, ARTIFACT_FILE_SHA256 } from "./pin.js";
-
-type Bytes = ArrayBuffer | Uint8Array;
-
-/** Where the parsanol web engine's wasm comes from (URL, bytes, Response, module). */
-export type WasmSource = Parameters<typeof initialize>[0];
-
-export interface BrowserOptions {
-  /**
-   * The sealed artifact: a URL to fetch, its bytes, or a loader returning
-   * bytes. Defaults to the package's own artifacts/unitsml.json resolved
-   * against this module's URL (works when the package is served as-is).
-   */
-  artifact?: string | URL | Bytes | (() => Promise<Bytes>);
-  /** The parsanol engine wasm; defaults to the SDK's own asset URL. */
-  wasm?: WasmSource;
-  /** fetch implementation used for URL sources; defaults to globalThis.fetch. */
-  fetch?: typeof fetch;
-}
+export * from "./entry.js";
 
 /** The package's own artifact URL (for hosts that copy assets elsewhere). */
-export const defaultArtifactURL: URL = new URL(
-  "../artifacts/unitsml.json",
-  import.meta.url,
-);
-
-async function sha256(bytes: Uint8Array): Promise<string> {
-  const subtle = globalThis.crypto?.subtle;
-  if (!subtle) {
-    throw new ArtifactChecksumError(
-      ARTIFACT_FILE_SHA256,
-      "unverifiable (WebCrypto unavailable; a secure context is required)",
-    );
-  }
-  const digest = new Uint8Array(await subtle.digest("SHA-256", bytes as BufferSource));
-  return `sha256:${Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("")}`;
-}
-
-async function artifactBytes(options: BrowserOptions): Promise<Uint8Array> {
-  const source = options.artifact ?? defaultArtifactURL;
-  if (source instanceof Uint8Array) return source;
-  if (source instanceof ArrayBuffer) return new Uint8Array(source);
-  if (typeof source === "function") {
-    try {
-      const loaded = await source();
-      return loaded instanceof Uint8Array ? loaded : new Uint8Array(loaded);
-    } catch (cause) {
-      throw new ArtifactLoadError("asciiunits artifact loader failed", { cause });
-    }
-  }
-  const doFetch = options.fetch ?? globalThis.fetch;
-  let response: Response;
+export function defaultArtifactURL(): URL {
   try {
-    response = await doFetch(source);
+    return new URL("../artifacts/unitsml.json", import.meta.url);
   } catch (cause) {
-    throw new ArtifactLoadError(`asciiunits artifact fetch failed: ${source}`, { cause });
-  }
-  if (!response.ok) {
     throw new ArtifactLoadError(
-      `asciiunits artifact fetch failed: HTTP ${response.status} for ${source}`,
+      "the packaged artifact has no URL on this runtime: pass { artifact }, " +
+        "or use the asciiunits/edge entry",
+      { cause },
     );
   }
-  return new Uint8Array(await response.arrayBuffer());
 }
 
-/** Fetch, pin-verify and load the artifact into the parsanol web engine. */
-async function loadRuntime(options: BrowserOptions): Promise<PargRuntime> {
-  const bytes = await artifactBytes(options);
-  const actual = await sha256(bytes);
-  if (actual !== ARTIFACT_FILE_SHA256) {
-    throw new ArtifactChecksumError(ARTIFACT_FILE_SHA256, actual);
-  }
-  const json = new TextDecoder().decode(bytes);
-  const envelope = (JSON.parse(json) as { checksum?: unknown }).checksum;
-  if (envelope !== ARTIFACT_ENVELOPE_CHECKSUM) {
-    throw new ArtifactChecksumError(ARTIFACT_ENVELOPE_CHECKSUM, String(envelope));
-  }
-  try {
-    await initialize(options.wasm);
-  } catch (cause) {
-    throw new ArtifactLoadError("parsanol web engine failed to initialize", { cause });
-  }
-  return new PargRuntime(json, "expression");
+export function browserRuntimeLoader(options: AsciiUnitsOptions): RuntimeLoader {
+  return runtimeLoader(
+    options,
+    () => webEngine(options.wasm),
+    ({ artifact }) => artifact ?? defaultArtifactURL(),
+  );
 }
 
-export interface AsciiUnits extends AsciiUnitsParser {
-  /** sha256 of the loaded artifact bytes (equal to ARTIFACT_FILE_SHA256). */
-  artifactChecksum(): Promise<string>;
-}
+const surface = entrySurface(browserRuntimeLoader);
 
-/**
- * An isolated parser with its own artifact source. Loading starts on first
- * use (or via ready()); a failed load rejects every call with the same
- * ArtifactLoadError / ArtifactChecksumError instead of looking like a
- * syntax rejection.
- */
-export function createAsciiUnits(options: BrowserOptions = {}): AsciiUnits & {
-  ready(): Promise<void>;
-} {
-  let pending: Promise<PargRuntime> | null = null;
-  const runtime = () => (pending ??= loadRuntime(options));
-  const parser = bindParser(runtime);
-  return {
-    ...parser,
-    ready: async () => {
-      await runtime();
-    },
-    artifactChecksum: async () => {
-      await runtime();
-      return ARTIFACT_FILE_SHA256;
-    },
-  };
-}
-
-let shared = createAsciiUnits();
-
-/**
- * Configure the module-level parser (used by parse/parseShape and by
- * dependants such as unitsml) — e.g. asset URLs when a bundler relocates
- * them. Returns a promise that settles once the new artifact is loaded.
- */
-export function configure(options: BrowserOptions): Promise<void> {
-  shared = createAsciiUnits(options);
-  return shared.ready();
-}
-
-export async function parseShape(input: string): Promise<AsciiUnitsTree | null> {
-  return shared.parseShape(input);
-}
-
-export async function parse(
-  input: string,
-): Promise<ModelNode | Record<string, unknown> | null> {
-  return shared.parse(input);
-}
-
-export async function parseModel(input: string) {
-  return shared.parseModel(input);
-}
-
-export async function tryParse(
-  input: string,
-): Promise<ReturnType<typeof mapTree> | null> {
-  return shared.tryParse(input);
-}
-
-export async function artifactTestFailures(): Promise<string[]> {
-  return shared.artifactTestFailures();
-}
-
-/** Async in the browser: resolves after the pinned artifact has verified. */
-export async function artifactChecksum(): Promise<string> {
-  return shared.artifactChecksum();
-}
+/** An isolated parser with its own artifact and engine wasm. */
+export const createAsciiUnits = surface.createAsciiUnits;
+/** Rebind the module-level parser; resolves once the new artifact has verified. */
+export const configure = surface.configure;
+/** Resolves once the artifact has been fetched, verified and loaded. */
+export const ready = surface.ready;
+/** The raw parsanol-shape capture tree, or null when the input is rejected. */
+export const parseShape = surface.parseShape;
+/** Parse to the typed model; null on reject. */
+export const parse = surface.parse;
+export const tryParse = surface.tryParse;
+/** Parse to the generated LutaML Document; null on reject. */
+export const parseModel = surface.parseModel;
+/** Embedded artifact tests; empty list means green. */
+export const artifactTestFailures = surface.artifactTestFailures;
+/** `sha256:` digest of the artifact text handed to the engine. */
+export const artifactChecksum = surface.artifactChecksum;

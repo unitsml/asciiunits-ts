@@ -2,13 +2,16 @@
 // every case must match the oracle kind (accept/reject) and, for
 // accepts, the frozen parsanol capture tree.
 //
-// Usage: node scripts/replay-corpus.ts [--corpus <dir>] [--module <dir>]
+// Usage: node scripts/replay-corpus.ts [--corpus <dir>] [--module <dir>] [--entry <name>]
 //   CORPUS_DIR (or --corpus) points at asciiunits-testsuite/corpora/unitsml.
 //   ASCIIUNITS_PACKAGE (or --module) replays an installed asciiunits
 //   package directory instead of this checkout's dist/ (the packed-package
 //   smoke uses it). The corpus must have been generated for the artifact
 //   being replayed: its artifact_checksum must equal the artifact envelope
 //   checksum in the package's artifacts/unitsml.checksums.txt.
+//   --entry replays through dist/<entry>.js instead of the Node entry;
+//   "edge" is the entry for runtimes without a filesystem (embedded
+//   artifact, web engine).
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -23,8 +26,9 @@ const packageRoot = argValue(
   "--module",
   process.env.ASCIIUNITS_PACKAGE ?? join(dirname(fileURLToPath(import.meta.url)), ".."),
 );
+const entry = argValue("--entry", "index");
 const { parseShape, artifactTestFailures } = await import(
-  pathToFileURL(join(packageRoot, "dist", "index.js")).href
+  pathToFileURL(join(packageRoot, "dist", `${entry}.js`)).href
 );
 
 const corpusDir = argValue(
@@ -88,7 +92,7 @@ for (const { input, kind } of kinds.cases) {
   passed += 1;
 }
 
-console.log(`${passed}/${kinds.cases.length} corpus cases pass (artifact ${envelope})`);
+console.log(`${passed}/${kinds.cases.length} corpus cases pass through dist/${entry}.js (artifact ${envelope})`);
 if (bad.length > 0) {
   for (const line of bad) console.error("FAIL", line);
   process.exit(1);

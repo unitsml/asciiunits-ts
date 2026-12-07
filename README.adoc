@@ -2,8 +2,8 @@
 
 TypeScript runtime for the asciiunits PARG artifact
 (https://github.com/unitsml/asciiunits[unitsml/asciiunits]): parse UnitsML
-AsciiUnits unit expressions (`mm*s^-2`, `sqrt(Hz)`, `dB`, …) in Node and
-browsers.
+AsciiUnits unit expressions (`mm*s^-2`, `sqrt(Hz)`, `dB`, …) on Node, in
+browsers and on runtimes without a filesystem (Cloudflare Workers).
 
 Status: **complete** — the artifact loads through the parsanol npm
 runtime (checksum-verified), and the
@@ -21,6 +21,61 @@ replays 143/143 with tree equality (`npm run replay`).
 Conformance gate: replay https://github.com/unitsml/asciiunits-testsuite[asciiunits-testsuite]
 (143 oracle-frozen cases) — kinds and tree shapes must match the Ruby
 runtime.
+
+== Entries
+
+Every entry exports the same surface — `parse`, `tryParse`, `parseShape`,
+`parseModel`, `artifactTestFailures`, `artifactChecksum`, `ready`,
+`createAsciiUnits(options)` and `configure(options)` — and the entries
+differ only in where the artifact and the parsanol engine come from. Nothing is
+read from disk or resolved from a module's URL while an entry is imported,
+and the artifact's bytes are checked with WebCrypto against the pin compiled
+into the package (`ARTIFACT_FILE_SHA256`) before the engine sees them.
+
+[cols="1,2,2"]
+|===
+| Entry | Artifact | Engine
+
+| `asciiunits` (Node)
+| Embedded in the package as text
+| parsanol's Node engine, which reads its wasm from the parsanol package —
+or the web engine, when `wasm` is passed
+
+| `asciiunits/browser` (the `browser` condition)
+| Fetched from the package's own URL, or supplied
+| parsanol's web engine, whose wasm is taken from its asset URL or supplied
+
+| `asciiunits/edge` (the `workerd` and `worker` conditions)
+| Embedded in the package as text
+| parsanol's web engine, imported as a wasm module
+  (`asciiunits/engine.wasm`)
+|===
+
+The artifact may be supplied instead — as its exact JSON text, its bytes, a
+URL or a loader returning bytes — for one call (`parse(input, { artifact })`)
+or for a parser (`createAsciiUnits({ artifact })`). A parsed JSON object is
+refused: parsanol's checksums bind the artifact's serialization, which
+re-serializing changes. `artifactChecksum()` resolves, on every entry, to the
+`sha256:` digest of the artifact text handed to the engine.
+
+=== Cloudflare Workers and other edge runtimes
+
+`asciiunits/edge` is selected for the bare `asciiunits` specifier whenever
+the `workerd` or `worker` condition is active — wrangler's bundler and the
+Cloudflare Vite plugin activate both — so `parse()` runs on Workers with no
+options. Workers compile wasm only when it is uploaded as part of the Worker
+and refuse bytes at runtime (`Wasm code generation disallowed by embedder`);
+importing the engine as a module is what puts it there.
+
+A bundler that resolves neither condition (a Vite SSR build, as in Astro's
+Cloudflare adapter) selects the Node entry. Importing it stays side-effect
+free, and `parse()` then rejects with an `ArtifactLoadError` that says so
+and names the remedies: add `workerd` and `worker` to `resolve.conditions`,
+import `asciiunits/edge`, or pass a `WebAssembly.Module` as `wasm` (for
+example `import engine from "asciiunits/engine.wasm"`).
+
+`npm run smoke:workerd` qualifies the packed package on workerd both ways:
+through wrangler's own bundle, and through a Vite-like Node-condition bundle.
 
 == Typed model
 
@@ -47,7 +102,13 @@ returns `null`.
 [source,sh]
 ----
 npm install
-npm run build
+npm run build         # embeds the artifact, vendors the pinned engine, compiles
 npm test
-npm run replay   # corpus replay (needs the testsuite checkout)
+npm run replay        # corpus replay (needs the testsuite checkout)
+npm run smoke:package # the packed tarball, installed and replayed
+npm run smoke:workerd # the packed tarball on workerd (wrangler dev)
 ----
+
+`scripts/embed-assets.mjs` refuses an artifact or an engine that differs
+from the pins in `src/pin.ts`; a parsanol upgrade that changes the engine
+binary needs its pin reviewed and updated.
