@@ -13,7 +13,7 @@ import {
   Unit,
   type ModelNode,
 } from "./model.js";
-import type { AsciiUnitsTree } from "./artifact.js";
+import type { AsciiUnitsTree } from "./core.js";
 
 type PlainTree = Record<string, unknown>;
 

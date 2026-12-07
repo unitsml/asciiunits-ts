@@ -6,11 +6,12 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node scripts/embed-assets.mjs && tsc -p tsconfig.json",
     "prepare": "npm run build",
     "test": "node --test",
     "replay": "node scripts/replay-corpus.ts",
-    "smoke:package": "node scripts/smoke-package.mjs"
+    "smoke:package": "node scripts/smoke-package.mjs",
+    "smoke:workerd": "node scripts/smoke-workerd.mjs"
   },
   "dependencies": {
     "parsanol": "1.5.7"
@@ -18,6 +19,7 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "typescript": "^5.5.0",
+    "wrangler": "^4.171.0",
     "yaml": "2.9.1"
   },
   "license": "BSD-2-Clause",
@@ -30,10 +32,19 @@
   },
   "files": [
     "dist",
+    "vendor",
     "artifacts"
   ],
   "exports": {
     ".": {
+      "workerd": {
+        "types": "./dist/edge.d.ts",
+        "default": "./dist/edge.js"
+      },
+      "worker": {
+        "types": "./dist/edge.d.ts",
+        "default": "./dist/edge.js"
+      },
       "browser": {
         "types": "./dist/browser.d.ts",
         "default": "./dist/browser.js"
@@ -45,6 +56,11 @@
       "types": "./dist/browser.d.ts",
       "default": "./dist/browser.js"
     },
+    "./edge": {
+      "types": "./dist/edge.d.ts",
+      "default": "./dist/edge.js"
+    },
+    "./engine.wasm": "./vendor/engine.wasm",
     "./artifacts/unitsml.json": "./artifacts/unitsml.json"
   },
   "engines": {
