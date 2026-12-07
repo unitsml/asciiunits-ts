@@ -52,6 +52,8 @@ jobs:
 
       - name: Test
         run: npm test
+        env:
+          CORPUS_DIR: ${{ github.workspace }}/asciiunits-testsuite/corpora/unitsml
 
       - name: Replay the conformance corpus
         run: npm run replay
