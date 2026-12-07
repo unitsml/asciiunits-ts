@@ -4,7 +4,8 @@
 // first use — the web engine instead, when the caller supplies its wasm.
 import type { AsciiUnitsOptions, RuntimeLoader } from "./core.js";
 import { ARTIFACT_JSON } from "./embedded/artifact.js";
-import { nodeEngine, webEngine } from "./engine.js";
+import { webEngine } from "./engine.js";
+import { nodeEngine } from "./node-engine.js";
 import { runtimeLoader } from "./runtimes.js";
 
 export function nodeRuntimeLoader(options: AsciiUnitsOptions): RuntimeLoader {
