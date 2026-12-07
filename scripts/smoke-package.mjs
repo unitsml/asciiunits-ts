@@ -36,6 +36,7 @@ try {
     "dist/artifact.js",
     "dist/core.js",
     "dist/engine.js",
+    "dist/node-engine.js",
     "dist/runtimes.js",
     "dist/verify.js",
     "dist/embedded/artifact.js",

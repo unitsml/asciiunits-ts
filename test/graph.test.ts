@@ -46,7 +46,9 @@ test("no entry needs a Node builtin or a bare specifier besides the parsanol eng
     );
     assert.deepEqual(
       [...bare].sort(),
-      ["engine.js -> parsanol", "engine.js -> parsanol/browser"],
+      entry === "index.js"
+        ? ["engine.js -> parsanol/browser", "node-engine.js -> parsanol"]
+        : ["engine.js -> parsanol/browser"],
       entry,
     );
     assert.deepEqual(assets, entry === "edge.js" ? ["edge.js -> ../vendor/engine.wasm"] : [], entry);
