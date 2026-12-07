@@ -70,5 +70,8 @@ jobs:
         env:
           CORPUS_DIR: ${{ github.workspace }}/asciiunits-testsuite/corpora/unitsml
 
+      - name: Qualify the packed package on workerd
+        run: npm run smoke:workerd
+
       - name: Publish to npm with provenance
         run: npm publish --access public
