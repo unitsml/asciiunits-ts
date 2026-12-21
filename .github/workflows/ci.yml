@@ -14,7 +14,7 @@ jobs:
         with:
           repository: unitsml/asciiunits-testsuite
           # Match the compiled grammar artifact; reject mismatched corpus seals.
-          ref: 63af6cc12a3f28a0017b46079ded06cb26eb0da4
+          ref: a5519cb96f477e165193a408e6dfe6b430e56dd2
           path: asciiunits-testsuite
       - uses: actions/setup-node@v4
         with:
