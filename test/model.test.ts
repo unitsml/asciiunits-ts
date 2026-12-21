@@ -44,7 +44,7 @@ test(
         assert.fail(`unknown source outcome ${row.kind}`);
       }
     }
-    assert.deepEqual([accepted, rejected], [91, 52]);
+    assert.deepEqual([accepted, rejected], [92, 51]);
   },
 );
 

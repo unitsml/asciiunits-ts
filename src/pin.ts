@@ -6,11 +6,11 @@
 
 /** sha256 of artifacts/unitsml.json's bytes. */
 export const ARTIFACT_FILE_SHA256 =
-  "sha256:246e3d6dc9b76cb9c2fc0c83286feac17fed716d1be9580c04acb23756677ad5";
+  "sha256:29ca7668a096c8ab7553c3ccf0ed8fbd51bb0f60f53f8f238451362cdb6ecb58";
 
 /** Parsanol's own envelope checksum (the artifact's `checksum` field). */
 export const ARTIFACT_ENVELOPE_CHECKSUM =
-  "sha256:024f448366e83715ab55695f0772e44b3fba4b32141e1e8ffdd08b828c0df298";
+  "sha256:abdfba4b290fc63e37d7c96bf264bbe7f93c61735e9fda8041517954f19605cc";
 
 /** sha256 of the parsanol engine wasm embedded for runtimes without a
  * filesystem (the entry's asciiunits/edge). Byte-identical to the engine the
