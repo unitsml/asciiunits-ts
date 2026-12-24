@@ -17,7 +17,7 @@
     "parsanol": "1.5.7"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.6.12",
     "typescript": "^5.5.0",
     "wrangler": "^4.171.0",
     "yaml": "2.9.1"
