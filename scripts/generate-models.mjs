@@ -41,6 +41,6 @@ for (const [path, text] of files) {
   await writeFile(output, text);
 }
 await mkdir(join(root, 'src/upstream'), { recursive: true });
-await writeFile(join(root, 'src/upstream/lutaml-contracts.ts'), `// Vendored contract from lutaml/lutaml-model-ts@${revision} (BSD-2-Clause).\n` + await readFile(join(source, 'src/contracts.ts'), 'utf8'));
-await writeFile(join(root, 'model/codegen-provenance.json'), JSON.stringify({ repository: 'https://github.com/lutaml/lutaml-model-ts', revision, sourceFiles: inputs, bundleSha256: createHash('sha256').update(bundleText).digest('hex'), outputs: Object.fromEntries([...files].map(([path, text]) => [path, createHash('sha256').update(text).digest('hex')])) }, null, 2) + '\n');
+await writeFile(join(root, 'src/upstream/lutaml-contracts.ts'), `// Vendored contract from lutaml/lutaml-ts@${revision} (BSD-2-Clause).\n` + await readFile(join(source, 'src/contracts.ts'), 'utf8'));
+await writeFile(join(root, 'model/codegen-provenance.json'), JSON.stringify({ repository: 'https://github.com/lutaml/lutaml-ts', revision, sourceFiles: inputs, bundleSha256: createHash('sha256').update(bundleText).digest('hex'), outputs: Object.fromEntries([...files].map(([path, text]) => [path, createHash('sha256').update(text).digest('hex')])) }, null, 2) + '\n');
 console.log(`generated ${files.size} model/codec files from ${Object.keys(bundle.models).length} pinned LML declarations`);

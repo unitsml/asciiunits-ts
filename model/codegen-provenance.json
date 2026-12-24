@@ -1,5 +1,5 @@
 {
-  "repository": "https://github.com/lutaml/lutaml-model-ts",
+  "repository": "https://github.com/lutaml/lutaml-ts",
   "revision": "a91e37d59b81bd2d78654e26ec55ac7b91fd8117",
   "sourceFiles": {
     "src/artifacts/index.ts": "ac6c03439440534f37447cfcf4c66e7c02a0929ab43a82fc11d23090d3ae2574",
