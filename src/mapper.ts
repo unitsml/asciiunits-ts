@@ -1,7 +1,7 @@
 // Maps asciiunits artifact parse trees (capture-named hashes whose leaves
 // are {value, offset, ...} slices) onto the typed model. Dispatch is on the
 // exact sorted key set of each node, bottom-up — a 1:1 port of unitsml-ruby's
-// Unitsml::Parg::TreeMapper (which mirrors the Parslet Transform rules).
+// Unitsml::Parg::TreeMapper (which mirrors the original transform rules).
 import {
   Dimension,
   Extender,
