@@ -1,4 +1,4 @@
-// Vendored contract from lutaml/lutaml-model-ts@a91e37d59b81bd2d78654e26ec55ac7b91fd8117 (BSD-2-Clause).
+// Vendored contract from lutaml/lutaml-ts@a91e37d59b81bd2d78654e26ec55ac7b91fd8117 (BSD-2-Clause).
 /**
  * Typed contract for LML v2 documents and bundles, mirroring the agreed
  * interface in lutaml/lutaml-model#1033 (01-DOCUMENT-CONTRACT).
