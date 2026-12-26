@@ -16,4 +16,4 @@ export const ARTIFACT_ENVELOPE_CHECKSUM =
  * filesystem (the entry's asciiunits/edge). Byte-identical to the engine the
  * Node entry loads from parsanol's package. */
 export const ENGINE_WASM_SHA256 =
-  "sha256:4f97281e992478d507a23e652337faec05610270696cfdd40267b8031825fcf4";
+  "sha256:62815ef5b426856e1ea3138ddb5ec9be7f29084b961cce4d785f62f6e4818d18";
