@@ -56,6 +56,25 @@ test("maps the unit one with a sequence like the Ruby mapper", async () => {
   assert.ok("unit" in tree && "sequence" in tree);
 });
 
+test("parses the decibel-watt, decibel-volt and decibel-microvolt symbols and short names", async () => {
+  // Added to the artifact by the unitsdb v2.2.9 regeneration: the dBW, dBV
+  // and dBuV symbols and their UnitsDB short names.
+  for (const token of [
+    "dBW",
+    "dBV",
+    "dBuV",
+    "decibel_watt",
+    "decibel_volt",
+    "decibel_microvolt",
+  ]) {
+    const tree = await parse(token);
+    assert.ok(tree instanceof Unit, token);
+    assert.equal(tree.unitName, token, token);
+  }
+  // The longer symbols do not swallow a neighbouring unit name.
+  assert.equal(await parseShape("dBmW"), null);
+});
+
 test("rejects a value bound to a unit", async () => {
   assert.equal(await parseShape("10m"), null);
   assert.equal(await parse("10m"), null);
