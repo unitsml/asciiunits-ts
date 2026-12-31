@@ -47,7 +47,7 @@ jobs:
         with:
           repository: unitsml/asciiunits-testsuite
           # Same pinned corpus as ci.yml; its artifact_checksum must match ours.
-          ref: fa5793e9d4bc4fad0ba4f51033bcb30ebb123e88
+          ref: 7df61315e51d0f4f81cba37d0a140751d43a8d90
           path: asciiunits-testsuite
 
       - name: Test
