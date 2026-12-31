@@ -142,3 +142,25 @@ test("parses the IEC 62720 unit symbols and short names added by the unitsdb v2.
   }
   assert.equal(await parseShape("perm_9c"), null);
 });
+
+test("parses the NIST SP 811 unit symbols and short names added by the unitsdb v2.2.13 artifact", async () => {
+  for (const token of [
+    "faraday",
+    "ksi",
+    "rpm",
+    "cubic_mile",
+    "foot_poundal",
+    "foot_to_the_fourth_power",
+    "kip_per_square_inch",
+    "ohm_centimeter",
+    "ohm_circular_mil_per_foot",
+    "perm_inch_0c",
+    "perm_inch_23c",
+    "us_survey_square_mile",
+  ]) {
+    const tree = await parse(token);
+    assert.ok(tree instanceof Unit, token);
+    assert.equal(tree.unitName, token, token);
+  }
+  assert.equal(await parseShape("not_a_unit"), null);
+});
