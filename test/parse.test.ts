@@ -119,3 +119,26 @@ test("edition-2 structural names reach the raw tree, never the model", async () 
   }
   assert.ok((await parse("m")) instanceof Unit);
 });
+
+test("parses the IEC 62720 unit symbols and short names added by the unitsdb v2.2.12 artifact", async () => {
+  // Added to the artifact by the unitsdb v2.2.12 regeneration: the 39 named
+  // IEC 62720 units and their CDD symbols and short names.
+  for (const token of [
+    "mho",
+    "clo",
+    "dpt",
+    "Ly",
+    "octet",
+    "quad",
+    "cord",
+    "us_liquid_barrel",
+    "perm_0c",
+    "metre_water",
+    "momme_pearl",
+  ]) {
+    const tree = await parse(token);
+    assert.ok(tree instanceof Unit, token);
+    assert.equal(tree.unitName, token, token);
+  }
+  assert.equal(await parseShape("perm_9c"), null);
+});
