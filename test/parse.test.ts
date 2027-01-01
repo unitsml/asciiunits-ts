@@ -143,6 +143,14 @@ test("parses the IEC 62720 unit symbols and short names added by the unitsdb v2.
   assert.equal(await parseShape("perm_9c"), null);
 });
 
+test("parses the restored time-unit angle-prime compatibility tokens", async () => {
+  for (const token of ["prime_min", "'_min", "dprime_s", "\"_s"]) {
+    const tree = await parse(token);
+    assert.ok(tree instanceof Unit, token);
+    assert.equal(tree.unitName, token, token);
+  }
+});
+
 test("parses the NIST SP 811 unit symbols and short names added by the unitsdb v2.2.13 artifact", async () => {
   for (const token of [
     "faraday",
